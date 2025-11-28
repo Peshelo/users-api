@@ -7,6 +7,7 @@ import jakarta.persistence.Id;
 
 import org.apache.catalina.User;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
@@ -32,8 +33,8 @@ public class UsersController {
     }
 
     @GetMapping("/users/{id}")
-    private Users getUserById(@PathVariable Long id){
-        return usersService.getUserById(id);
+    private ResponseEntity<Users> getUserById(@PathVariable Long id){
+        return ResponseEntity.status(HttpStatus.OK).body(usersService.getUserById(id));
     }
 
     @DeleteMapping("/users/{id}")
@@ -48,19 +49,21 @@ public class UsersController {
     }
 
     @PutMapping("/users/{id}")
-    private Users updateUser(@RequestBody Users users,@PathVariable Long id){
+    private ResponseEntity<Users> updateUser(@RequestBody Users users,@PathVariable Long id){
         Users user = usersService.updateUser(users);
-        return user;
+        return ResponseEntity.ok(user);
     }
 
     @PostMapping("/add-user")
-    private Users saveUser(@RequestBody Users user){
+    private ResponseEntity<Users> saveUser(@RequestBody Users user){
         try {
             usersService.createUser(user);
         }catch (Exception e){
-            e.printStackTrace();
+
+            ResponseEntity.badRequest().build();
         }
-        return user;
+        return ResponseEntity.status(HttpStatus.CREATED).build();
+
     }
 
 
